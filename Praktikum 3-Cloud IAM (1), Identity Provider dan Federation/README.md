@@ -98,7 +98,7 @@ Akun `budi.admin` digunakan sebagai contoh pengguna administrator pada sistem To
 
 **Keycloak Users**
 
-![Keycloak Users](screenshots/keycloak-users.png)
+![Keycloak Users](screenshots/keycloak-realm-roles.png)
 
 ### 3. Menghubungkan Pengguna dengan Role
 
@@ -108,8 +108,7 @@ Pengguna `budi.admin` diberikan role `admin` agar akun tersebut memiliki peran a
 
 **Keycloak User Role Mapping**
 
-![Keycloak User Role Mapping](screenshots/keycloak-user.png)
-
+![Keycloak User Role Mapping](screenshots/keycloak-users.png)
 ---
 
 ## C. Mengaktifkan Multi-Factor Authentication (MFA)
