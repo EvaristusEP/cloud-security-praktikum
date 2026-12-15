@@ -79,7 +79,7 @@ Role tersebut dibuat melalui menu **Realm roles** pada Keycloak.
 
 **Keycloak Realm Roles**
 
-![Keycloak Roles](screenshots/keycloak-roles.png)
+![Keycloak Roles](screenshots/keycloak-realm-roles.png)
 
 ### 2. Membuat Pengguna
 
