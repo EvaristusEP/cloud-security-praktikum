@@ -108,7 +108,7 @@ Pengguna `budi.admin` diberikan role `admin` agar akun tersebut memiliki peran a
 
 **Keycloak User Role Mapping**
 
-![Keycloak User Role Mapping](screenshots/keycloak-user-role-mapping.png)
+![Keycloak User Role Mapping](screenshots/keycloak-user.png)
 
 ---
 
@@ -136,7 +136,7 @@ Setelah konfigurasi berhasil, pengguna dapat melanjutkan proses login dengan fak
 
 **Keycloak OTP Login Verification**
 
-![Keycloak OTP Login Verification](screenshots/keycloak-otp-login-verified.png)
+![Keycloak OTP Login Verification](screenshots/keycloak-otp-login-verification.png)
 
 ### 3. Memeriksa Aktivitas Perangkat
 
