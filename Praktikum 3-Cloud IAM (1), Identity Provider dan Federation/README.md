@@ -1,125 +1,157 @@
-Praktikum 3 -- Cloud IAM (1): Identity Provider dan Federation
-A. Menjalankan dan Mengonfigurasi Keycloak
-1. Tujuan Praktikum
-Praktikum ini bertujuan untuk memahami penggunaan Keycloak sebagai
-Identity Provider (IdP) untuk mengelola identitas dan autentikasi
-pengguna. Konfigurasi yang dilakukan meliputi menjalankan Keycloak,
-membuat realm, membuat role, membuat user, mengatur role mapping, serta
-mengaktifkan autentikasi multifaktor menggunakan OTP.
-2. Menjalankan Container Keycloak
-Keycloak dijalankan menggunakan Docker Desktop melalui terminal Ubuntu
-(WSL2).
+# Praktikum 3 – Cloud IAM (1): Identity Provider dan Federation
+
+## A. Menjalankan dan Mengonfigurasi Keycloak
+
+### 1. Tujuan Praktikum
+
+Praktikum ini bertujuan untuk memahami konsep Identity and Access Management (IAM) menggunakan Keycloak sebagai Identity Provider (IdP). Keycloak digunakan untuk mengelola identitas pengguna, realm, role, serta autentikasi tambahan menggunakan One-Time Password (OTP).
+
+### 2. Menjalankan Container Keycloak
+
+Keycloak dijalankan menggunakan Docker Desktop melalui terminal Ubuntu (WSL2).
+
 Perintah yang digunakan:
-``` bash
+
+```bash
 docker run -d --name keycloak-tokonusa \
   -p 8080:8080 \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
   -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin12345 \
   quay.io/keycloak/keycloak:latest start-dev
 ```
+
 Memeriksa container:
-``` bash
+
+```bash
 docker ps
 ```
-Container Keycloak berhasil berjalan dan dapat diakses melalui port
-`8080`.
-Keycloak Container Running
-![Keycloak Container](screenshots/keycloak-container-running.png)
-3. Mengakses Keycloak Administration Console
-Keycloak Administration Console dapat diakses melalui browser pada
-alamat:
-``` text
+
+Container `keycloak-tokonusa` berhasil berjalan dengan status `Up` dan port `8080` dipetakan ke host.
+
+**Keycloak Container Running**
+
+![Keycloak Container Running](screenshots/keycloak-container-running.png)
+
+### 3. Mengakses Keycloak Administration Console
+
+Keycloak Administration Console dapat diakses melalui browser pada alamat:
+
+```text
 http://localhost:8080
 ```
-Login menggunakan akun administrator yang digunakan saat menjalankan
-container.
-Keycloak Administration Console
-![Keycloak Administration](screenshots/keycloak-admin-console.png)
-4. Membuat Realm TokoNusa
-Realm digunakan sebagai ruang untuk mengelola pengguna, role, dan
-konfigurasi autentikasi. Pada praktikum ini, realm yang digunakan adalah
-`tokonusa`.
-Keycloak Realm TokoNusa
+
+Login menggunakan akun administrator awal yang dibuat melalui konfigurasi environment container:
+
+- Username: `admin`
+- Password: `admin12345`
+
+Setelah berhasil login, halaman Administration Console digunakan untuk mengelola konfigurasi Keycloak.
+
+**Keycloak Administration Console**
+
+![Keycloak Administration Console](screenshots/keycloak-admin-console.png)
+
+### 4. Membuat Realm TokoNusa
+
+Realm digunakan untuk memisahkan pengelolaan identitas dan konfigurasi autentikasi suatu aplikasi atau organisasi. Pada praktikum ini dibuat realm bernama `tokonusa`.
+
+Realm `tokonusa` menjadi ruang pengelolaan pengguna dan role untuk simulasi sistem TokoNusa.
+
+**Keycloak Realm TokoNusa**
+
 ![Keycloak Realm TokoNusa](screenshots/keycloak-realm-tokonusa.png)
-5. Membuat Role
-Pada realm `tokonusa`, dibuat beberapa role untuk membedakan hak akses
-pengguna.
-Role yang dibuat:
-Role       Keterangan
+
 ---
-`admin`    Administrator
-`cs`       Customer service
-`gudang`   Bagian gudang
-Selain role tersebut, Keycloak juga menampilkan beberapa role bawaan
-seperti `offline_access` dan `uma_authorization`.
-Keycloak Realm Roles
-![Keycloak Realm Roles](screenshots/keycloak-realm-roles.png)
-6. Membuat User
-User dibuat melalui menu Users pada realm `tokonusa`.
-Data user yang dibuat:
-Atribut      Nilai
----
-Username     `budi.admin`
-Email        `budi.admin@tokonusa.local`
-First name   `Budi`
-Last name    `Admin`
-Keycloak Users
+
+## B. Mengelola Role dan Pengguna
+
+### 1. Membuat Role
+
+Role digunakan untuk membedakan hak akses pengguna berdasarkan tanggung jawabnya di dalam sistem. Pada realm `tokonusa`, role yang disiapkan adalah:
+
+| No. | Role | Keterangan |
+|---|---|---|
+| 1 | `admin` | Administrator yang memiliki hak pengelolaan sistem. |
+| 2 | `gudang` | Pengguna dengan tanggung jawab pada aktivitas gudang. |
+| 3 | `cs` | Pengguna dengan tanggung jawab layanan pelanggan. |
+
+Role tersebut dibuat melalui menu **Realm roles** pada Keycloak.
+
+**Keycloak Realm Roles**
+
+![Keycloak Roles](screenshots/keycloak-roles.png)
+
+### 2. Membuat Pengguna
+
+Pengguna dibuat melalui menu **Users** pada realm `tokonusa`.
+
+Akun pengguna yang dibuat untuk praktikum:
+
+| Atribut | Nilai |
+|---|---|
+| Username | `budi.admin` |
+| Email | `budi.admin@tokonusa.local` |
+| First name | `Budi` |
+| Last name | `Admin` |
+
+Akun `budi.admin` digunakan sebagai contoh pengguna administrator pada sistem TokoNusa.
+
+**Keycloak Users**
+
 ![Keycloak Users](screenshots/keycloak-users.png)
-7. Mengatur Role Mapping
-Role mapping digunakan untuk memberikan role kepada user. Pada user
-`budi.admin`, role `admin` telah ditambahkan. Keycloak juga menampilkan
-`default-roles-tokonusa`.
-Keycloak User Role Mapping
-![Keycloak User Role](screenshots/keycloak-user-role-mapping.png)
-8. Mengaktifkan Multi-Factor Authentication (MFA)
-Akun `budi.admin` diminta melakukan konfigurasi OTP melalui tindakan
-wajib Configure OTP. OTP digunakan sebagai lapisan autentikasi
-tambahan selain username dan password.
-Tahapan konfigurasi: 1. Login menggunakan akun `budi.admin`. 2. Ikuti
-permintaan Configure OTP. 3. Hubungkan akun dengan aplikasi
-authenticator yang mendukung TOTP. 4. Masukkan kode sekali pakai yang
-dihasilkan aplikasi authenticator. 5. Klik Submit untuk
-menyelesaikan konfigurasi.
-QR code, secret key, dan kode OTP merupakan informasi rahasia. Informasi
-tersebut tidak disertakan dalam dokumentasi maupun screenshot.
-Keycloak OTP Configuration
-![Keycloak OTP Configuration](screenshots/keycloak-configure-otp.png)
-9. Memverifikasi Login Setelah OTP
-Setelah konfigurasi OTP selesai, login kembali menggunakan akun
-`budi.admin` dan selesaikan proses autentikasi. Halaman akun Keycloak
-dapat dibuka setelah proses login berhasil.
-Keycloak OTP Login Verified
-![Keycloak OTP Login](screenshots/keycloak-otp-login-verified.png)
+
+### 3. Menghubungkan Pengguna dengan Role
+
+Setelah akun pengguna dibuat, role diberikan melalui tab **Role mapping** pada detail pengguna.
+
+Pengguna `budi.admin` diberikan role `admin` agar akun tersebut memiliki peran administrator pada realm `tokonusa`.
+
+**Keycloak User Role Mapping**
+
+![Keycloak User Role Mapping](screenshots/keycloak-user-role-mapping.png)
+
 ---
-B. Hasil Praktikum
-Keycloak berhasil dijalankan menggunakan Docker Desktop dan dapat
-diakses melalui browser pada alamat `http://localhost:8080`.
-Realm `tokonusa` berhasil dibuat. Di dalam realm tersebut tersedia role
-`admin`, `cs`, dan `gudang`. User `budi.admin` juga berhasil dibuat dan
-diberikan role `admin` melalui fitur role mapping.
-Konfigurasi OTP/TOTP berhasil diselesaikan sehingga akun `budi.admin`
-dapat digunakan untuk login dengan autentikasi tambahan.
+
+## C. Mengaktifkan Multi-Factor Authentication (MFA)
+
+### 1. Konfigurasi OTP
+
+Keycloak menyediakan autentikasi tambahan menggunakan One-Time Password (OTP). OTP menambahkan faktor autentikasi selain username dan password.
+
+Pada akun `budi.admin`, tindakan **Configure OTP** diaktifkan melalui pengaturan pengguna. Saat pengguna melakukan autentikasi, Keycloak meminta pengguna menghubungkan aplikasi authenticator.
+
+Aplikasi authenticator yang dapat digunakan antara lain:
+
+- Google Authenticator
+- Microsoft Authenticator
+- FreeOTP
+
+QR Code dan secret key OTP bersifat rahasia dan tidak dicantumkan dalam dokumentasi.
+
+### 2. Menyelesaikan Pengaturan OTP
+
+Pengguna memindai QR Code menggunakan aplikasi authenticator, kemudian memasukkan kode OTP yang dihasilkan untuk menyelesaikan konfigurasi.
+
+Setelah konfigurasi berhasil, pengguna dapat melanjutkan proses login dengan faktor autentikasi tambahan tersebut.
+
+**Keycloak OTP Login Verification**
+
+![Keycloak OTP Login Verification](screenshots/keycloak-otp-login-verified.png)
+
+### 3. Memeriksa Aktivitas Perangkat
+
+Keycloak menyediakan halaman **Device activity** pada Account Console untuk melihat sesi perangkat yang sedang atau pernah digunakan untuk mengakses akun.
+
+Halaman ini dapat digunakan untuk memeriksa aktivitas sesi dan mengenali perangkat yang tidak dikenal.
+
 ---
-C. Analisis
-Keycloak berfungsi sebagai Identity Provider yang menyediakan
-pengelolaan identitas dan autentikasi secara terpusat. Realm digunakan
-untuk memisahkan konfigurasi suatu lingkungan, sedangkan role digunakan
-untuk mengelompokkan hak akses pengguna.
-Role mapping menghubungkan user dengan role yang sesuai. Dengan
-demikian, hak akses dapat dikelola berdasarkan tugas pengguna, misalnya
-administrator, customer service, dan bagian gudang.
-Penggunaan OTP/TOTP menambahkan lapisan keamanan pada proses login.
-Apabila username dan password diketahui pihak lain, autentikasi tambahan
-tetap diperlukan untuk menyelesaikan proses masuk.
----
-D. Kesimpulan
-Pada praktikum ini, Keycloak berhasil dijalankan menggunakan Docker
-Desktop dan dikonfigurasi sebagai Identity Provider untuk lingkungan
-TokoNusa.
-Realm `tokonusa` berhasil dibuat, role `admin`, `cs`, dan `gudang`
-tersedia, serta user `budi.admin` berhasil dibuat dan diberikan role
-`admin`. Konfigurasi OTP/TOTP juga berhasil diselesaikan dan login akun
-dapat diverifikasi.
-Praktikum ini memberikan pemahaman mengenai pengelolaan identitas
-pengguna, pembagian hak akses menggunakan role, serta penerapan
-autentikasi multifaktor untuk meningkatkan keamanan proses login.
+
+## D. Kesimpulan
+
+Pada praktikum ini, Keycloak berhasil dijalankan menggunakan Docker Desktop dan diakses melalui browser pada `http://localhost:8080`. Realm `tokonusa` dibuat sebagai ruang pengelolaan identitas untuk simulasi sistem TokoNusa.
+
+Role `admin`, `gudang`, dan `cs` disiapkan untuk membedakan hak akses pengguna. Akun `budi.admin` dibuat dan diberikan role `admin`. Selain itu, konfigurasi OTP diterapkan sebagai faktor autentikasi tambahan pada akun pengguna.
+
+Praktikum ini memberikan pemahaman mengenai fungsi Keycloak sebagai Identity Provider, pengelolaan identitas dan role, serta pentingnya Multi-Factor Authentication untuk meningkatkan keamanan proses login.
+
+**Catatan:** Bagian Identity Provider dan pengelolaan identitas lokal telah didokumentasikan berdasarkan konfigurasi yang dilakukan. Konfigurasi federation dengan Identity Provider eksternal tidak dinyatakan selesai pada dokumentasi ini.
